@@ -75,6 +75,7 @@ function initHome() {
     homeFilterType = 'all';
     homeSearchCity = '';
     renderHomeFeaturedProperties();
+    renderListings();
 }
 
 function filterHome(btn, filterType) {
