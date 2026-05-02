@@ -1,0 +1,1 @@
+# NESTIQ Property Bookings - Format: bookingId|propertyId|propertyTitle|sellerName|buyerUsername|buyerName|buyerEmail|buyerPhone|bookingDate|returnDate|status

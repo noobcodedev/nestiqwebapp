@@ -100,6 +100,75 @@ public class AdminDashboardServlet extends HttpServlet {
         request.setAttribute("totalProperties", totalProperties);
         request.setAttribute("totalPropertyValue", totalPropertyValue);
 
+        // ── BOOKINGS (platform-wide) ──────────────────────────────────────────
+        List<java.util.Map<String, String>> allBookings = new ArrayList<>();
+        int totalReserved = 0, totalCompleted = 0, totalOverdue = 0, totalCancelled = 0;
+        double totalPenalties = 0.0;
+
+        java.time.format.DateTimeFormatter dtf = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        java.time.LocalDate today = java.time.LocalDate.now();
+        final double PENALTY_PER_DAY = 100.0;
+
+        String bookingsFilePath = getServletContext().getRealPath("/WEB-INF/bookings.txt");
+        try (java.io.BufferedReader br = new java.io.BufferedReader(
+                new java.io.InputStreamReader(
+                        new java.io.FileInputStream(bookingsFilePath), java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty() || line.trim().startsWith("#")) continue;
+                String[] d = line.split("\\|", -1);
+                if (d.length < 11) continue;
+
+                java.util.Map<String, String> bk = new java.util.HashMap<>();
+                bk.put("bookingId",     d[0]);
+                bk.put("propertyId",    d[1]);
+                bk.put("propertyTitle", d[2]);
+                bk.put("sellerName",    d[3]);
+                bk.put("buyerUsername", d[4]);
+                bk.put("buyerName",     d[5]);
+                bk.put("buyerEmail",    d[6]);
+                bk.put("bookingDate",   d[8]);
+                bk.put("returnDate",    d[9]);
+                bk.put("status",        d[10]);
+
+                double penalty = 0.0;
+                String status  = d[10];
+                try {
+                    java.time.LocalDate returnDate = java.time.LocalDate.parse(d[9], dtf);
+                    if (!"COMPLETED".equalsIgnoreCase(status) && !"CANCELLED".equalsIgnoreCase(status)
+                            && today.isAfter(returnDate)) {
+                        long days = java.time.temporal.ChronoUnit.DAYS.between(returnDate, today);
+                        penalty = days * PENALTY_PER_DAY;
+                        status  = "OVERDUE";
+                        bk.put("status", "OVERDUE");
+                    }
+                } catch (Exception ignored) {}
+                bk.put("penaltyFee", String.format("%.2f", penalty));
+                totalPenalties += penalty;
+
+                switch (status.toUpperCase()) {
+                    case "COMPLETED":  totalCompleted++;  break;
+                    case "OVERDUE":    totalOverdue++;    break;
+                    case "CANCELLED":  totalCancelled++;  break;
+                    default:           totalReserved++;   break;
+                }
+
+                allBookings.add(bk);
+            }
+        } catch (java.io.FileNotFoundException ignored) {
+            // No bookings yet
+        } catch (Exception e) {
+            System.out.println("Error reading bookings.txt: " + e.getMessage());
+        }
+
+        request.setAttribute("allBookings",     allBookings);
+        request.setAttribute("totalReserved",   totalReserved);
+        request.setAttribute("totalCompleted",  totalCompleted);
+        request.setAttribute("totalOverdue",    totalOverdue);
+        request.setAttribute("totalCancelled",  totalCancelled);
+        request.setAttribute("totalPenalties",  totalPenalties);
+        // ─────────────────────────────────────────────────────────────────────
+
         // Forward to admin dashboard JSP
         request.getRequestDispatcher("/admin_dashboard.jsp").forward(request, response);
     }

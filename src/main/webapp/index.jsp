@@ -1751,6 +1751,36 @@ input, select, textarea { font-family: var(--font-sans); outline: none; }
 
             <button type="submit" class="btn-contact">Send Message</button>
         </form>
+
+        <!-- BOOK PROPERTY (visible only to logged-in BUYER) -->
+        <%
+            String bpRole = (String) session.getAttribute("loggedRole");
+            if ("BUYER".equalsIgnoreCase(bpRole)) {
+        %>
+        <div style="margin-top:24px; padding-top:20px; border-top:1px solid var(--line);">
+          <div style="font-weight:600; margin-bottom:12px; font-size:1rem;">📅 Reserve This Property</div>
+          <form action="bookProperty" method="post" id="book-form"
+                style="display:flex; flex-direction:column; gap:10px;"
+                onsubmit="return grabBookingData();">
+            <input type="hidden" name="propertyId"    id="bk-prop-id">
+            <input type="hidden" name="propertyTitle" id="bk-prop-title">
+            <input type="hidden" name="sellerName"    id="bk-seller-name">
+            <input type="text"   name="buyerName"  class="contact-form-input" placeholder="Your Full Name"    required/>
+            <input type="email"  name="buyerEmail" class="contact-form-input" placeholder="Email Address"     required/>
+            <input type="tel"    name="buyerPhone" class="contact-form-input" placeholder="Phone Number"/>
+            <label style="font-size:0.85rem; font-weight:500; color:var(--ink3);">Return / Expiry Date</label>
+            <input type="date"   name="returnDate" class="contact-form-input" id="bk-return-date"
+                   min="<%= java.time.LocalDate.now().plusDays(1) %>" required/>
+            <button type="submit" class="btn-contact"
+                    style="background:#1a56db;"
+                    onmouseover="this.style.background='#1648c0'"
+                    onmouseout="this.style.background='#1a56db'">🏠 Book Property</button>
+          </form>
+          <p style="font-size:0.78rem; color:var(--ink3); margin-top:8px; line-height:1.5;">
+            A penalty of <strong>$100/day</strong> applies for each day beyond the selected return date.
+          </p>
+        </div>
+        <% } %>
       </div>
     </div>
   </div>
@@ -2048,6 +2078,27 @@ input, select, textarea { font-family: var(--font-sans); outline: none; }
         }
 
         return true; // Let the form fly!
+    }
+
+    // ── BOOKING DATA POPULATE ──
+    function grabBookingData() {
+        let agentEl   = document.getElementById('detail-agent-name');
+        let titleEl   = document.getElementById('detail-title') || document.querySelector('.detail-title');
+        let propIdEl  = document.getElementById('inq-prop-id');
+
+        let agentText = agentEl  ? agentEl.innerText.trim()  : '';
+        let titleText = titleEl  ? titleEl.innerText.trim()  : '';
+        let propId    = propIdEl ? propIdEl.value : '';
+
+        document.getElementById('bk-seller-name').value = agentText;
+        document.getElementById('bk-prop-title').value  = titleText;
+        document.getElementById('bk-prop-id').value     = propId;
+
+        if (!propId) {
+            alert('Could not determine property ID. Please try again.');
+            return false;
+        }
+        return true;
     }
 
     // ── NOTIFICATION TOGGLE ENGINE ──

@@ -252,6 +252,95 @@
         </div>
     </div>
 
+    <%-- ═══ MY RESERVATIONS ═══ --%>
+    <div class="card">
+        <h3 class="card-title">📅 My Property Reservations</h3>
+        <c:if test="${param.booking == 'success'}">
+            <p style="color:#0d9e6e; font-weight:600; margin-bottom:16px;">✅ Your reservation has been submitted successfully!</p>
+        </c:if>
+        <c:if test="${param.booking == 'duplicate'}">
+            <p style="color:#e02828; font-weight:600; margin-bottom:16px;">⚠️ You already have an active reservation for this property.</p>
+        </c:if>
+        <c:if test="${param.cancel == 'success'}">
+            <p style="color:#0d9e6e; font-weight:600; margin-bottom:16px;">✅ Reservation cancelled successfully.</p>
+        </c:if>
+        <c:choose>
+            <c:when test="${not empty myBookings}">
+                <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Property</th>
+                            <th>Seller</th>
+                            <th>Booked On</th>
+                            <th>Return / Expiry Date</th>
+                            <th>Status</th>
+                            <th>Penalty Fee</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="bk" items="${myBookings}">
+                        <tr>
+                            <td style="font-weight:500;">${bk.propertyTitle}</td>
+                            <td>${bk.sellerName}</td>
+                            <td>${bk.bookingDate}</td>
+                            <td><strong>${bk.returnDate}</strong></td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${bk.status == 'COMPLETED'}">
+                                        <span style="background:rgba(13,158,110,0.12); color:#0d9e6e; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">✅ COMPLETED</span>
+                                    </c:when>
+                                    <c:when test="${bk.status == 'OVERDUE'}">
+                                        <span style="background:rgba(224,40,40,0.1); color:#e02828; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">⚠️ OVERDUE</span>
+                                    </c:when>
+                                    <c:when test="${bk.status == 'CANCELLED'}">
+                                        <span style="background:rgba(0,0,0,0.05); color:var(--ink); opacity:0.5; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">CANCELLED</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span style="background:rgba(26,86,219,0.1); color:var(--accent); padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">RESERVED</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${bk.penaltyFee != '0.00'}">
+                                        <span style="color:#e02828; font-weight:700;">${bk.penaltyFee} USD</span>
+                                        <div style="font-size:0.75rem; color:#e02828; opacity:0.8;">($100 / overdue day)</div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span style="color:var(--ink); opacity:0.4;">—</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <c:if test="${bk.status != 'COMPLETED' && bk.status != 'CANCELLED'}">
+                                    <form action="cancelBooking" method="post" style="margin:0;"
+                                          onsubmit="return confirm('Cancel this reservation? This cannot be undone.');">
+                                        <input type="hidden" name="bookingId" value="${bk.bookingId}">
+                                        <button type="submit" class="btn-action"
+                                                style="color:#e02828; border-color:#e02828;">✕ Cancel</button>
+                                    </form>
+                                </c:if>
+                                <c:if test="${bk.status == 'COMPLETED' || bk.status == 'CANCELLED'}">
+                                    <span style="color:var(--ink); opacity:0.35; font-size:0.85rem;">—</span>
+                                </c:if>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p style="color:var(--ink); opacity:0.5; text-align:center; padding:20px 0;">
+                    You have not reserved any properties yet.<br>
+                    <small>Browse properties and click <strong>"Book Property"</strong> to reserve one.</small>
+                </p>
+            </c:otherwise>
+        </c:choose>
+    </div>
+
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">❤️ My Saved Properties</h3>

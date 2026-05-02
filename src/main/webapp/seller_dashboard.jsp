@@ -168,6 +168,20 @@
 <body data-theme="light" id="body-theme">
 
 <div class="dashboard-container">
+
+    <%-- ── FLASH MESSAGES ─────────────────────────────────────────────── --%>
+    <c:if test="${param.completed == 'success'}">
+        <div style="background:rgba(13,158,110,0.1); border:1px solid #0d9e6e; color:#0d9e6e; padding:14px 20px; border-radius:8px; margin-bottom:20px; font-weight:600;">
+            ✅ Booking marked as completed and recorded in your transactions.
+        </div>
+    </c:if>
+    <c:if test="${param.error != null}">
+        <div style="background:rgba(224,40,40,0.08); border:1px solid #e02828; color:#e02828; padding:14px 20px; border-radius:8px; margin-bottom:20px; font-weight:600;">
+            ⚠️ An error occurred. Please try again.
+        </div>
+    </c:if>
+    <%-- ────────────────────────────────────────────────────────────────── --%>
+
     <div class="header">
             <h2>👋 Welcome, ${sessionScope.loggedUser}</h2>
             <div style="display: flex; align-items: center; gap: 15px;">
@@ -241,6 +255,130 @@
                         </button>
                     </form>
         </div>
+    </div>
+
+    <%-- ═══ PROPERTY AVAILABILITY STATS ═══ --%>
+    <div class="card">
+        <h3 class="card-title">📊 Property Availability Overview</h3>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:10px;">
+            <div style="background:var(--bg2); border-radius:8px; padding:20px; text-align:center; border:1px solid var(--line);">
+                <div style="font-size:2rem; font-weight:700; color:var(--accent);">${totalProperties}</div>
+                <div style="font-size:0.85rem; color:var(--ink); opacity:0.6; margin-top:4px;">Total Listed</div>
+            </div>
+            <div style="background:rgba(13,158,110,0.07); border-radius:8px; padding:20px; text-align:center; border:1px solid rgba(13,158,110,0.25);">
+                <div style="font-size:2rem; font-weight:700; color:#0d9e6e;">${availableCount}</div>
+                <div style="font-size:0.85rem; color:var(--ink); opacity:0.6; margin-top:4px;">Available</div>
+            </div>
+            <div style="background:rgba(224,40,40,0.07); border-radius:8px; padding:20px; text-align:center; border:1px solid rgba(224,40,40,0.25);">
+                <div style="font-size:2rem; font-weight:700; color:#e02828;">${reservedCount}</div>
+                <div style="font-size:0.85rem; color:var(--ink); opacity:0.6; margin-top:4px;">Reserved</div>
+            </div>
+        </div>
+    </div>
+
+    <%-- ═══ ACTIVE BOOKINGS / RESERVATIONS ═══ --%>
+    <div class="card">
+        <h3 class="card-title">🏠 Active Reservations</h3>
+        <c:choose>
+            <c:when test="${not empty activeBookings}">
+                <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Property</th>
+                            <th>Buyer</th>
+                            <th>Contact</th>
+                            <th>Booked On</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Penalty Fee</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="bk" items="${activeBookings}">
+                        <tr>
+                            <td style="font-size:0.78rem; color:var(--ink); opacity:0.5;">${bk.bookingId}</td>
+                            <td style="font-weight:500;">${bk.propertyTitle}</td>
+                            <td>${bk.buyerName}</td>
+                            <td style="font-size:0.85rem;">
+                                <div>${bk.buyerEmail}</div>
+                                <div style="opacity:0.6;">${bk.buyerPhone}</div>
+                            </td>
+                            <td>${bk.bookingDate}</td>
+                            <td>${bk.returnDate}</td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${bk.status == 'OVERDUE'}">
+                                        <span style="background:rgba(224,40,40,0.1); color:#e02828; padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">⚠️ OVERDUE</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span style="background:rgba(26,86,219,0.1); color:var(--accent); padding:3px 10px; border-radius:12px; font-size:0.8rem; font-weight:600;">RESERVED</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td style="color:#e02828; font-weight:600;">
+                                <c:choose>
+                                    <c:when test="${bk.penaltyFee != '0.00'}">${bk.penaltyFee} USD</c:when>
+                                    <c:otherwise>—</c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <form action="completeBooking" method="post" style="margin:0;"
+                                      onsubmit="return confirm('Mark this booking as COMPLETED?');">
+                                    <input type="hidden" name="bookingId" value="${bk.bookingId}">
+                                    <button type="submit" class="btn-edit" style="color:#0d9e6e; border-color:#0d9e6e;">✔ Complete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p style="color:var(--ink); opacity:0.5; text-align:center; padding:20px 0;">No active reservations yet.</p>
+            </c:otherwise>
+        </c:choose>
+    </div>
+
+    <%-- ═══ COMPLETED TRANSACTIONS ═══ --%>
+    <div class="card">
+        <h3 class="card-title">✅ Completed Transactions</h3>
+        <c:choose>
+            <c:when test="${not empty completedBookings}">
+                <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Property</th>
+                            <th>Buyer</th>
+                            <th>Email</th>
+                            <th>Booked On</th>
+                            <th>Return Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="bk" items="${completedBookings}">
+                        <tr>
+                            <td style="font-size:0.78rem; color:var(--ink); opacity:0.5;">${bk.bookingId}</td>
+                            <td style="font-weight:500;">${bk.propertyTitle}</td>
+                            <td>${bk.buyerName}</td>
+                            <td>${bk.buyerEmail}</td>
+                            <td>${bk.bookingDate}</td>
+                            <td>${bk.returnDate}</td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p style="color:var(--ink); opacity:0.5; text-align:center; padding:20px 0;">No completed transactions yet.</p>
+            </c:otherwise>
+        </c:choose>
     </div>
 
     <div class="card">

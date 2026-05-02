@@ -164,6 +164,99 @@
         </div>
     </div>
 
+    <%-- ═══ BOOKING OVERVIEW STATS ═══ --%>
+    <div class="stats-grid" style="margin-bottom:40px;">
+        <div class="stat-card" style="border-left:4px solid var(--accent);">
+            <div class="stat-label">Active Reservations</div>
+            <div class="stat-value">${totalReserved}</div>
+            <div class="stat-sub">Properties currently reserved</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid var(--green);">
+            <div class="stat-label">Completed Transactions</div>
+            <div class="stat-value">${totalCompleted}</div>
+            <div class="stat-sub">Successfully finalised deals</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #e02828;">
+            <div class="stat-label">Overdue Bookings</div>
+            <div class="stat-value">${totalOverdue}</div>
+            <div class="stat-sub">Passed return date, unpaid</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid var(--amber);">
+            <div class="stat-label">Cancelled</div>
+            <div class="stat-value">${totalCancelled}</div>
+            <div class="stat-sub">Buyer-cancelled reservations</div>
+        </div>
+        <div class="stat-card" style="border-left:4px solid #e02828;">
+            <div class="stat-label">Total Penalties Accrued</div>
+            <div class="stat-value">$<fmt:formatNumber value="${totalPenalties}" pattern="#,##0.00" /></div>
+            <div class="stat-sub">Overdue fees platform-wide</div>
+        </div>
+    </div>
+
+    <%-- ═══ ALL BOOKINGS TABLE ═══ --%>
+    <div class="card">
+        <h3 class="card-title">📋 All Platform Bookings</h3>
+        <c:choose>
+            <c:when test="${not empty allBookings}">
+                <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Property</th>
+                            <th>Seller</th>
+                            <th>Buyer</th>
+                            <th>Email</th>
+                            <th>Booked</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Penalty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="bk" items="${allBookings}">
+                        <tr>
+                            <td style="font-size:0.75rem; opacity:0.5;">${bk.bookingId}</td>
+                            <td style="font-weight:500;">${bk.propertyTitle}</td>
+                            <td>${bk.sellerName}</td>
+                            <td>${bk.buyerName}<br><span style="font-size:0.78rem;opacity:0.5;">${bk.buyerUsername}</span></td>
+                            <td style="font-size:0.85rem;">${bk.buyerEmail}</td>
+                            <td>${bk.bookingDate}</td>
+                            <td>${bk.returnDate}</td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${bk.status == 'COMPLETED'}">
+                                        <span style="background:rgba(13,158,110,0.12);color:#0d9e6e;padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:600;">✅ DONE</span>
+                                    </c:when>
+                                    <c:when test="${bk.status == 'OVERDUE'}">
+                                        <span style="background:rgba(224,40,40,0.1);color:#e02828;padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:600;">⚠️ OVERDUE</span>
+                                    </c:when>
+                                    <c:when test="${bk.status == 'CANCELLED'}">
+                                        <span style="background:rgba(0,0,0,0.06);color:var(--ink);opacity:0.5;padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:600;">CANCELLED</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span style="background:rgba(26,86,219,0.1);color:var(--accent);padding:2px 8px;border-radius:10px;font-size:0.78rem;font-weight:600;">RESERVED</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td style="color:#e02828;font-weight:600;">
+                                <c:choose>
+                                    <c:when test="${bk.penaltyFee != '0.00'}">${bk.penaltyFee} USD</c:when>
+                                    <c:otherwise><span style="opacity:0.35;">—</span></c:otherwise>
+                                </c:choose>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
+                </div>
+            </c:when>
+            <c:otherwise>
+                <p style="color:var(--ink);opacity:0.5;text-align:center;padding:20px 0;">No bookings have been made on the platform yet.</p>
+            </c:otherwise>
+        </c:choose>
+    </div>
+
     <!-- USER MANAGEMENT -->
     <div class="card">
         <h3 class="card-title">👥 User Management</h3>
